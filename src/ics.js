@@ -14,7 +14,10 @@ export function buildIcsEvents(engine, nsYears, { dailyDates = true } = {}) {
     const year = engine.buildYear(nsYear);
     const est = year.status === 'estimated';
 
+    const seen = new Set();
     for (const ev of year.events) {
+      const repeat = seen.has(ev.id); // e.g. Hola Mahalla can fall twice in one Nanakshahi year
+      seen.add(ev.id);
       const estEv = ev.status === 'estimated';
       const title = `${estEv ? '≈ ' : ''}${ev.en}`;
       const desc = [
@@ -24,9 +27,9 @@ export function buildIcsEvents(engine, nsYears, { dailyDates = true } = {}) {
         estEv
           ? `ESTIMATED (computed, not yet confirmed by a published Jantri${ev.confidence === 'plus-minus-1-day' ? '; this event can shift by one day' : ''}) — ${ev.detail}`
           : `Confirmed: ${ev.detail}`,
-      ].filter(Boolean).join('\\n');
+      ].filter(Boolean).join('\n');
       out.push({
-        uid: `${ev.id}-${nsYear}${ev.id === 'override' ? '-' + ev.date : ''}@nanakshahi-ical`,
+        uid: `${ev.id}-${nsYear}${ev.id === 'override' || repeat ? '-' + ev.date : ''}@nanakshahi-ical`,
         title,
         description: desc,
         start: ymd(ev.date),
@@ -48,14 +51,14 @@ export function buildIcsEvents(engine, nsYears, { dailyDates = true } = {}) {
     for (const d of year.lunar.massia) {
       out.push({
         uid: `massia-${d}@nanakshahi-ical`, title: `${lunarEst ? '≈ ' : ''}Massia`,
-        description: lunarEst ? 'ESTIMATED (computed amavasya at Amritsar sunrise)' : 'Confirmed: Jantri massia day',
+        description: lunarEst ? 'ESTIMATED (computed amavasya, Amritsar)' : 'Confirmed: Jantri massia day',
         start: ymd(d), end: ymd(addDays(d, 1)), transp: 'TRANSPARENT',
       });
     }
     for (const d of year.lunar.purnmashi) {
       out.push({
         uid: `purnmashi-${d}@nanakshahi-ical`, title: `${lunarEst ? '≈ ' : ''}Purnmashi`,
-        description: lunarEst ? 'ESTIMATED (computed purnima at Amritsar sunrise)' : 'Confirmed: Jantri purnmashi day',
+        description: lunarEst ? 'ESTIMATED (computed purnima, Amritsar)' : 'Confirmed: Jantri purnmashi day',
         start: ymd(d), end: ymd(addDays(d, 1)), transp: 'TRANSPARENT',
       });
     }

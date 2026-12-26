@@ -88,6 +88,15 @@ test('ICS output distinguishes confirmed vs estimated and is valid enough to par
   assert.ok(count > 200, `expected >200 VEVENTs, got ${count}`);
 });
 
+test('feed has unique UIDs, real line breaks, and every Purnmashi', () => {
+  const ics = generateIcs(engine, [558, 559, 560, 561, 562, 563], { dailyDates: false });
+  const uids = ics.match(/^UID:.*$/gm);
+  assert.equal(new Set(uids).size, uids.length, 'duplicate UID');
+  assert.ok(!ics.includes('\\\\n'), 'double-escaped newline shows as a literal \\n in calendar apps');
+  for (const d of ['2026-12-23', '2027-02-20', '2028-03-10']) assert.ok(ics.includes(`UID:purnmashi-${d}@`), d);
+  assert.ok(ics.includes('UID:hola-mahalla-559@') && ics.includes('UID:hola-mahalla-559-2028-03-11@'));
+});
+
 test('Nitnem ICS uses floating local times recurring daily', () => {
   const ics = generateNitnemIcs();
   assert.equal((ics.match(/BEGIN:VEVENT/g) ?? []).length, 3);
