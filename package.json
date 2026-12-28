@@ -10,7 +10,7 @@
   "author": "Janpreet Singh <singh@janpreet.com>",
   "license": "MIT",
   "dependencies": {
-    "ics": "^3.12.1",
+    "ics": "^3.14.0",
     "nanakshahi-jantri": "^1.2.1"
   },
   "repository": {
